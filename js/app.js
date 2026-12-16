@@ -1,5 +1,5 @@
 // MyEden SD@CMS · app shell (phase 0, v2026.12.16)
-// Faces: Office / HQ and Teacher (staff, signed in with the CMS login), Parent (phone + SMS code), Student (later).
+// Faces: Office / HQ and Teacher (staff, signed in with the CMS login), Parent (email + password), Student (later).
 (function () {
   'use strict';
   const SD = window.SD_CONFIG, CMS = window.CMS_CONFIG;
@@ -41,6 +41,15 @@
   // ------------------------------------------------------------ start
   async function start() {
     try { makeClients(); } catch (e) { return fatal(friendly(e)); }
+    const link = new URLSearchParams(location.hash.slice(1));
+    const linkType = link.get('type'), linkErr = link.get('error_description');
+    if (linkType || linkErr) {
+      const p = parentClient(); const ps = (await p.auth.getSession()).data.session;
+      history.replaceState(null, '', appUrl());
+      if (linkErr) return signInScreen('parent', 'That email link did not work (' + linkErr.replace(/\+/g, ' ') + '). Links last one hour; please ask for a new one.');
+      if (ps && linkType === 'recovery') return newPasswordScreen(p);
+      if (ps) { mode = 'parent'; sd = p; return enter(); }
+    }
     const cmsSession = cms ? (await cms.auth.getSession()).data.session : null;
     if (cmsSession) { mode = 'staff'; sd = staffClient(); return enter(); }
     const p = parentClient(); const ps = (await p.auth.getSession()).data.session;
@@ -74,19 +83,31 @@
     <span>Student Database &amp; Central Management System</span></div></div>`;
 
   // ------------------------------------------------------------ sign in
-  function signInScreen() {
+  const appUrl = () => location.origin + location.pathname;
+  function signInScreen(view, note) {
+    view = view || 'parent';
     root.innerHTML = `<div class="center"><div class="card narrow">${brand()}
-      <div class="tabs" role="tablist"><button class="tab on" data-t="parent">Parent / guardian</button><button class="tab" data-t="staff">MyEden staff</button></div>
-      <form id="f-parent" class="form">
-        <label>Mobile number<input name="phone" inputmode="tel" autocomplete="tel" placeholder="012-345 6789" required></label>
-        <button class="btn primary">Send me a code</button>
-        <p class="muted small">We send a one-time code by SMS. No password needed.</p>
+      <div class="tabs" role="tablist"><button class="tab ${view !== 'staff' ? 'on' : ''}" data-t="parent">Parent / guardian</button><button class="tab ${view === 'staff' ? 'on' : ''}" data-t="staff">MyEden staff</button></div>
+      ${note ? `<div class="note">${esc(note)}</div>` : ''}
+      <form id="f-parent" class="form ${view === 'parent' ? '' : 'hide'}">
+        <label>Email<input name="email" type="email" autocomplete="username" required></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="btn primary">Sign in</button>
+        <div class="row between small"><button type="button" class="btn link" data-v="signup">Create an account</button><button type="button" class="btn link" data-v="forgot">Forgot password?</button></div>
       </form>
-      <form id="f-code" class="form hide">
-        <label>Code sent to <b id="ph"></b><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
-        <button class="btn primary">Sign in</button> <button type="button" class="btn link" id="back">Use another number</button>
+      <form id="f-signup" class="form ${view === 'signup' ? '' : 'hide'}">
+        <p class="muted small">Use the email you gave the centre, so your children appear in your account. New to MyEden? Any email works, and you can register your child after signing in.</p>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Password (at least 8 characters)<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label>Password again<input name="password2" type="password" autocomplete="new-password" minlength="8" required></label>
+        <button class="btn primary">Create account</button> <button type="button" class="btn link" data-v="parent">Back to sign in</button>
       </form>
-      <form id="f-staff" class="form hide">
+      <form id="f-forgot" class="form ${view === 'forgot' ? '' : 'hide'}">
+        <p class="muted small">We email you a link to choose a new password.</p>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <button class="btn primary">Email me a link</button> <button type="button" class="btn link" data-v="parent">Back to sign in</button>
+      </form>
+      <form id="f-staff" class="form ${view === 'staff' ? '' : 'hide'}">
         <p class="muted small">Use your MyEden Group CMS login. If you are already signed in to the CMS on this browser, you are signed in here too.</p>
         <label>Email<input name="email" type="email" autocomplete="username" required></label>
         <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
@@ -94,25 +115,32 @@
         <a class="small" href="${esc(SD.cmsUrl)}">Open the CMS</a>
       </form>
       <p class="muted tiny">${esc(window.SD_VERSION || '')}</p></div></div>`;
-    $$('.tab').forEach((t) => t.onclick = () => {
-      $$('.tab').forEach((x) => x.classList.toggle('on', x === t));
-      $('#f-parent').classList.toggle('hide', t.dataset.t !== 'parent'); $('#f-code').classList.add('hide');
-      $('#f-staff').classList.toggle('hide', t.dataset.t !== 'staff');
-    });
-    let phone = '';
+    $$('.tab').forEach((t) => t.onclick = () => signInScreen(t.dataset.t));
+    $$('[data-v]').forEach((b) => b.onclick = () => signInScreen(b.dataset.v));
+    const busy = (f, on) => { const b = $('button.primary', f); b.disabled = on; };
     $('#f-parent').onsubmit = async (e) => {
-      e.preventDefault(); phone = normPhone(e.target.phone.value);
-      if (!phone) return toast('Please enter a Malaysian mobile number.', true);
-      const p = parentClient(); const { error } = await p.auth.signInWithOtp({ phone });
-      if (error) return toast('Could not send the code: ' + friendly(error), true);
-      $('#ph').textContent = '+' + phone; $('#f-parent').classList.add('hide'); $('#f-code').classList.remove('hide'); $('#f-code').code.focus();
-    };
-    $('#back').onclick = () => { $('#f-code').classList.add('hide'); $('#f-parent').classList.remove('hide'); };
-    $('#f-code').onsubmit = async (e) => {
-      e.preventDefault(); const p = parentClient();
-      const { error } = await p.auth.verifyOtp({ phone, token: e.target.code.value.trim(), type: 'sms' });
-      if (error) return toast('That code did not work: ' + friendly(error), true);
+      e.preventDefault(); const f = e.target; busy(f, true); const p = parentClient();
+      const { error } = await p.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
+      busy(f, false);
+      if (error) return toast(/confirm/i.test(error.message) ? 'Please open the confirmation link we emailed you first.' : /invalid/i.test(error.message) ? 'Wrong email or password.' : friendly(error), true);
       mode = 'parent'; sd = p; enter();
+    };
+    $('#f-signup').onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target;
+      if (f.password.value !== f.password2.value) return toast('The two passwords are different.', true);
+      busy(f, true); const p = parentClient();
+      const { data, error } = await p.auth.signUp({ email: f.email.value.trim(), password: f.password.value, options: { emailRedirectTo: appUrl() } });
+      busy(f, false);
+      if (error) return toast(friendly(error), true);
+      if (data && data.session) { mode = 'parent'; sd = p; return enter(); }
+      signInScreen('parent', `Almost done: we emailed a confirmation link to ${f.email.value.trim()}. Open it to finish creating your account. Check the spam folder if you can't see it.`);
+    };
+    $('#f-forgot').onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target; busy(f, true);
+      const { error } = await parentClient().auth.resetPasswordForEmail(f.email.value.trim(), { redirectTo: appUrl() });
+      busy(f, false);
+      if (error) return toast(friendly(error), true);
+      signInScreen('parent', `If ${f.email.value.trim()} has an account, a link to choose a new password is on its way. Check the spam folder too.`);
     };
     $('#f-staff').onsubmit = async (e) => {
       e.preventDefault();
@@ -122,10 +150,18 @@
       mode = 'staff'; sd = staffClient(); enter();
     };
   }
-  function normPhone(v) {
-    let d = String(v).replace(/\D/g, '');
-    if (d.startsWith('0')) d = '6' + d; else if (!d.startsWith('60')) d = '60' + d;
-    return /^601\d{8,9}$/.test(d) ? d : '';
+  function newPasswordScreen(p) {
+    root.innerHTML = `<div class="center"><div class="card narrow">${brand()}<h2>Choose a new password</h2>
+      <form id="f-np" class="form"><label>New password (at least 8 characters)<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>New password again<input name="password2" type="password" autocomplete="new-password" minlength="8" required></label>
+      <button class="btn primary">Save and sign in</button></form></div></div>`;
+    $('#f-np').onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target;
+      if (f.password.value !== f.password2.value) return toast('The two passwords are different.', true);
+      const { error } = await p.auth.updateUser({ password: f.password.value });
+      if (error) return toast(friendly(error), true);
+      toast('Password changed.'); mode = 'parent'; sd = p; enter();
+    };
   }
 
   // ------------------------------------------------------------ parent consent
@@ -174,7 +210,7 @@
     go: (p, arg) => { page = p; pageArg = arg === undefined ? null : arg; shell(); window.scrollTo(0, 0); },
   };
   function shell() {
-    const who = mode === 'parent' ? (me.phone ? '+' + me.phone : 'Parent') : (me.email || 'Staff');
+    const who = mode === 'parent' ? (me.email || (me.phone ? '+' + me.phone : 'Parent')) : (me.email || 'Staff');
     const face = mode === 'parent' ? 'Parent' : isHQ() ? 'HQ' : hasRole('centre_manager', 'office') ? 'Office' : hasRole('teacher') ? 'Teacher' : 'Staff';
     root.innerHTML = `<div class="app"><aside class="side">${brand()}
       <nav>${navItems().map(([k, l]) => `<button class="nav ${k === page || (window.SD_P1 && window.SD_P1.parentOf(page) === k) ? 'on' : ''}" data-p="${k}">${esc(l)}</button>`).join('')}</nav>

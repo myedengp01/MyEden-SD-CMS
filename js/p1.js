@@ -546,7 +546,7 @@
           c.q(sd.from('sd_registrations').select('id,centre_id,status,data,review_note,created_at').order('created_at', { ascending: false }))]);
         c.main().innerHTML = `<div class="row between"><h1>My children</h1><button class="btn primary" id="rg">Register a child</button></div>
           <div class="card">${kids.map((k) => `<div class="kid" data-id="${k.id}"><b>${esc(k.full_name)}</b> ${esc(k.name_zh)}<div class="muted small">${esc(k.student_no)} · ${esc((R.centre[k.centre_id] || {}).name)} · ${esc(ageText(k.dob))} · ${esc(STATUS[k.status])}</div></div>`).join('')
-            || '<p class="muted">No children linked yet. When the centre enrols your child with this phone number, they appear here.</p>'}</div>
+            || '<p class="muted">No children linked yet. When the centre records your child with this email address, they appear here. If you gave the centre a different email, please ask the office to update it.</p>'}</div>
           ${regs.length ? `<div class="card"><h3>My registrations</h3><table class="tbl click"><tbody>${regs.map((r) => `<tr data-r="${r.id}"><td>${esc((r.data.child || {}).full_name)}</td><td>${esc((R.centre[r.centre_id] || {}).name)}</td><td><span class="pill ${r.status}">${esc(REG[r.status])}</span></td><td class="small">${esc(r.review_note)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
         $('#rg').onclick = () => c.go('register');
         $$('.kid').forEach((x) => x.onclick = () => c.go('student', { id: x.dataset.id }));

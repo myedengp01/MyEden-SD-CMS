@@ -7,7 +7,7 @@ Eden Childcare, Taska Genius Eden, Tadika Genius Eden and Tadika Happy Dino. Ide
 - Database: Supabase project **MyEden SD@CMS** (ap-southeast-1), separate from the CMS so children's data stays apart from staff and payroll data.
 - Staff sign in with their **CMS login** (the project trusts CMS tokens as a custom OIDC provider; on this origin the CMS session is shared).
   Being signed in gives no access until HQ or a centre manager gives a role at a centre.
-- Parents sign in with their **mobile number and an SMS code** (needs an SMS provider in Supabase Auth).
+- Parents sign in with **email and password** (confirm-email link, forgot-password link). Emails go through Resend SMTP from `noreply@mail.myeden.group`, with the project's own Resend key. Wording: `docs/email-templates.md`. SMS / WhatsApp codes are dropped for now.
 
 **Never commit** children's or families' data, staff personal data, or keys other than the public publishable key.
 
@@ -23,6 +23,7 @@ Eden Childcare, Taska Genius Eden, Tadika Genius Eden and Tadika Happy Dino. Ide
 8. Student app and learning games
 
 ## Change log
+- **v2026.12.16-17:35** — Parents sign in with email and password instead of SMS: create account (confirmation email), sign in, forgot password and choose-a-new-password after the email link; expired links explained. A parent is linked to their children by the father's/mother's email on the record, only once the email is confirmed (letter case and spaces ignored), as well as by phone. Migration `20261216_09_parent_email_login.sql` (applied; tested with made-up accounts, rolled back).
 - **v2026.12.16-15:10** — Phase 1: students and families. Student records (ID SID-MMYY-00000, serial continues across years), guardians, pick-up persons, emergency contacts, custody notices, health notes, status/centre/level history. Online registration for parents (camera photos, signature, signed PDF of the T&C, indemnity and media consent on the chosen centre's letterhead) and office entry, with HQ/centre review (approve, request changes, reject). Documents and ID numbers are private: teachers ask for access, HQ approves (7 days by default; settings let HQ change the days and allow centre managers to approve). Excel import from the previous system: each row is checked (age from date of birth or IC, centre by age, level against Standard) and applied only after review. Versioned form templates per centre, levels and programmes lists, and a "needs confirmation" log.
 - **v2026.12.16-13:41** — Phase 0: database foundation (companies, centres with editable fee-receiving company, staff roles per centre, privacy
   notices, consents, audit trail, breach log with 72-hour deadline, data requests with 21-day due date; row-level security on every table,
