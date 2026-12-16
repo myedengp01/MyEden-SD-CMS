@@ -155,29 +155,40 @@
   let page = 'home';
   function isHQ() { return (me.roles || []).some((r) => r.role === 'hq_admin'); }
   function hasRole(...roles) { return (me.roles || []).some((r) => roles.includes(r.role)); }
+  let pageArg = null;
   function navItems() {
-    if (mode === 'parent') return [['home', 'Home'], ['consents', 'My consents'], ['requests', 'My data requests']];
+    const extra = window.SD_P1 ? window.SD_P1.nav(ctx) : [];
+    if (mode === 'parent') return [['home', 'Home'], ...extra, ['consents', 'My consents'], ['requests', 'My data requests']];
     if (!(me.roles || []).length) return [['home', 'Home']];
-    const items = [['home', 'Home'], ['centres', 'Centres']];
+    const items = [['home', 'Home'], ...extra, ['centres', 'Centres']];
     if (hasRole('hq_admin', 'centre_manager')) items.push(['access', 'Staff access']);
     if (isHQ()) items.push(['privacy', 'Privacy & consent'], ['breaches', 'Breach log'], ['requests', 'Data requests'], ['audit', 'Audit trail'], ['settings', 'Settings']);
     return items;
   }
+  // shared helpers for the phase modules (js/p1.js)
+  const ctx = {
+    esc, $, $$, fmtDT, toast, friendly, ROLE, KIND,
+    sd: () => sd, me: () => me, mode: () => mode, main: () => main(),
+    isHQ: () => isHQ(), hasRole: (...r) => hasRole(...r),
+    q: (p) => q(p), render: () => render(), arg: () => pageArg,
+    go: (p, arg) => { page = p; pageArg = arg === undefined ? null : arg; shell(); window.scrollTo(0, 0); },
+  };
   function shell() {
     const who = mode === 'parent' ? (me.phone ? '+' + me.phone : 'Parent') : (me.email || 'Staff');
     const face = mode === 'parent' ? 'Parent' : isHQ() ? 'HQ' : hasRole('centre_manager', 'office') ? 'Office' : hasRole('teacher') ? 'Teacher' : 'Staff';
     root.innerHTML = `<div class="app"><aside class="side">${brand()}
-      <nav>${navItems().map(([k, l]) => `<button class="nav ${k === page ? 'on' : ''}" data-p="${k}">${esc(l)}</button>`).join('')}</nav>
+      <nav>${navItems().map(([k, l]) => `<button class="nav ${k === page || (window.SD_P1 && window.SD_P1.parentOf(page) === k) ? 'on' : ''}" data-p="${k}">${esc(l)}</button>`).join('')}</nav>
       <div class="me"><span class="pill">${esc(face)}</span><div class="small">${esc(who)}</div><button class="btn link small" id="so">Sign out</button>
       <div class="tiny muted">${esc(window.SD_VERSION || '')}</div></div></aside>
       <main id="main" class="main"></main></div>`;
-    $$('.nav').forEach((b) => b.onclick = () => { page = b.dataset.p; shell(); });
+    $$('.nav').forEach((b) => b.onclick = () => { page = b.dataset.p; pageArg = null; shell(); });
     $('#so').onclick = signOut;
     render();
   }
   const main = () => $('#main');
   async function render() {
     main().innerHTML = '<div class="muted">Loading…</div>';
+    if (window.SD_P1 && !PAGES.__merged) { Object.assign(PAGES, window.SD_P1.pages(ctx)); PAGES.__merged = true; }
     try { await (PAGES[page] || PAGES.home)(); } catch (e) { main().innerHTML = `<div class="card"><p>${esc(friendly(e))}</p></div>`; }
   }
   async function q(promise) { const { data, error } = await promise; if (error) throw error; return data; }

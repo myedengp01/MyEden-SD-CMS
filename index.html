@@ -26,7 +26,7 @@
       function load(v) {
         document.getElementById('sd-css').href = 'css/app.css?v=' + v;
         // the CMS settings come from the CMS site (same origin), so staff sign-in always matches the CMS
-        ['js/config.js?v=' + v, '/MyEden-Group-CMS-V1.0/js/config.js?t=' + Date.now(), 'js/app.js?v=' + v].forEach(function (src) {
+        ['js/config.js?v=' + v, '/MyEden-Group-CMS-V1.0/js/config.js?t=' + Date.now(), 'js/p1.js?v=' + v, 'js/app.js?v=' + v].forEach(function (src) {
           var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e);
         });
       }
