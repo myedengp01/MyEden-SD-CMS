@@ -242,7 +242,7 @@
         return;
       }
       main().innerHTML = `<h1>Home</h1><div class="card"><h3>Your access</h3><ul>${me.roles.map((r) => `<li><b>${esc(ROLE[r.role])}</b> · ${esc(r.centre || 'All centres')}</li>`).join('')}</ul>
-        <p class="muted small">Phase 0 is the foundation. Students, families, attendance and the parent app arrive in the next phases.</p></div>`;
+        <p class="muted small">Now available: students, families, registrations, documents and the Excel import (phase 1). Attendance, parent messages and fees come in the next phases.</p></div>`;
     },
 
     async centres() {
@@ -406,6 +406,29 @@
       };
     },
   };
+
+  // ------------------------------------------------------------ new release while the app is open: offer a one-click reload
+  // (checked when the app comes back to the front, and every 15 minutes, like the CMS)
+  let lastVerCheck = 0;
+  async function checkVersion() {
+    if (Date.now() - lastVerCheck < 60000 || $('#update-bar')) return; lastVerCheck = Date.now();
+    try {
+      const t = await (await fetch('js/version.js?t=' + Date.now(), { cache: 'no-store' })).text();
+      const v = (t.match(/SD_VERSION\s*=\s*'([^']+)'/) || [])[1];
+      if (!v || v === window.SD_VERSION) return;
+      const busyForm = page === 'register' && $('#rg');
+      const bar = document.createElement('div'); bar.id = 'update-bar'; bar.setAttribute('role', 'status');
+      bar.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg>
+        <span>A new version of MyEden SD@CMS is ready (<b>${esc(v)}</b>).${busyForm ? ' Submit the form first; reloading clears it.' : ''}</span>
+        <button type="button" class="btn small primary">Reload now</button><button type="button" class="btn small link" aria-label="Later">Later</button>`;
+      $('.primary', bar).addEventListener('click', () => location.reload());
+      $('.link', bar).addEventListener('click', () => { bar.remove(); lastVerCheck = Date.now() + 30 * 60000; });
+      document.body.appendChild(bar);
+    } catch (e) { /* offline: try later */ }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
+  window.addEventListener('focus', checkVersion);
+  setInterval(checkVersion, 15 * 60000);
 
   start().catch((e) => fatal(friendly(e)));
 })();

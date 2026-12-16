@@ -82,3 +82,8 @@ input, select, textarea { font: inherit; color: inherit; background: var(--soft)
 .pill.enrolled, .pill.approved { background: rgba(60,181,74,.14); color: #2b8a37; } .pill.withdrawn, .pill.rejected { background: rgba(229,72,110,.12); color: #b8264b; }
 .pill.submitted, .pill.pending { background: rgba(245,130,32,.14); color: #b85d0e; } .pill.changes_requested { background: rgba(124,92,255,.14); color: #5b3fd6; }
 .note { background: #eef6ff; border: 1px solid #cfe3fb; color: #12406f; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; margin: 4px 0 12px; }
+#update-bar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px);
+  padding: 10px 12px 10px 16px; border-radius: 14px; background: #fff; color: #0f1d36; border: 1px solid var(--line, #e2e8f2); box-shadow: 0 12px 30px rgba(15,29,54,.18); font-size: 14px; }
+#update-bar svg { width: 18px; height: 18px; color: #3cb54a; flex: none; }
+@media print { #update-bar { display: none !important; } }
+#update-bar .btn { white-space: nowrap; }
