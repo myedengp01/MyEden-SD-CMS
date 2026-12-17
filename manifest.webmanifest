@@ -1,7 +1,7 @@
 {
   "name": "MyEden Student Database & Central Management System",
   "short_name": "MyEden SD@CMS",
-  "description": "Students, families, attendance, parents and centre management for MyEden centres.",
+  "description": "Students, families, attendance, parents and centre management for MyEden centres (staff).",
   "id": "/MyEden-SD-CMS/",
   "start_url": "./",
   "scope": "./",
@@ -9,9 +9,29 @@
   "background_color": "#f2f5fb",
   "theme_color": "#0072bc",
   "icons": [
-    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "assets/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

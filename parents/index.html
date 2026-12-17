@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyEden SD@CMS Parents</title>
+  <meta name="description" content="MyEden SD@CMS for parents and guardians">
+  <link rel="icon" href="parents/icons/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="parents/icons/apple-touch-icon.png">
+  <link rel="manifest" href="parents/manifest.webmanifest">
+  <meta name="theme-color" content="#e0701a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SD@CMS Parents">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" id="sd-css" href="css/app.css">
+  <style id="parents-theme">:root { --blue: #c2570a; }</style>
+</head>
+<body>
+  <noscript>MyEden SD@CMS needs JavaScript switched on.</noscript>
+  <div id="root"><div class="boot">Loading…</div></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
+  <script>
+    // Always run the latest release: read the current version without cache, then load files tagged with it.
+    window.SD_PARENTS_APP = true;
+    (function () {
+      function load(v) {
+        document.getElementById('sd-css').href = 'css/app.css?v=' + v;
+        // the CMS settings come from the CMS site (same origin), so staff sign-in always matches the CMS
+        ['js/config.js?v=' + v, '/MyEden-Group-CMS-V1.0/js/config.js?t=' + Date.now(), 'js/p1.js?v=' + v, 'js/app.js?v=' + v].forEach(function (src) {
+          var e = document.createElement('script'); e.src = src; e.async = false; document.body.appendChild(e);
+        });
+      }
+      fetch('js/version.js?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.text(); })
+        .then(function (t) { var m = t.match(/SD_VERSION\s*=\s*'([^']+)'/); window.SD_VERSION = m ? m[1] : ''; load(encodeURIComponent(m ? m[1] : Date.now())); })
+        .catch(function () { load(Date.now()); });
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+    })();
+  </script>
+</body>
+</html>

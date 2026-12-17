@@ -50,7 +50,7 @@
       if (ps && linkType === 'recovery') return newPasswordScreen(p);
       if (ps) { mode = 'parent'; sd = p; return enter(); }
     }
-    const cmsSession = cms ? (await cms.auth.getSession()).data.session : null;
+    const cmsSession = cms && !PARENTS_APP ? (await cms.auth.getSession()).data.session : null;
     if (cmsSession) { mode = 'staff'; sd = staffClient(); return enter(); }
     const p = parentClient(); const ps = (await p.auth.getSession()).data.session;
     if (ps) { mode = 'parent'; sd = p; return enter(); }
@@ -79,21 +79,26 @@
       ${withSignOut ? '<button class="btn" id="so">Sign out</button>' : '<button class="btn" onclick="location.reload()">Try again</button>'}</div></div>`;
     const b = $('#so'); if (b) b.onclick = signOut;
   }
-  const brand = () => `<div class="brand"><img src="assets/icons/icon-192.png" alt=""><div><b>MyEden SD@CMS</b>
+  const PARENTS_APP = !!window.SD_PARENTS_APP;   // opened from /parents/ (the parents' installable app)
+  const brand = () => PARENTS_APP
+    ? `<div class="brand"><img src="parents/icons/icon-192.png" alt=""><div><b>MyEden SD@CMS Parents</b>
+    <span>For parents and guardians</span></div></div>`
+    : `<div class="brand"><img src="assets/icons/icon-192.png" alt=""><div><b>MyEden SD@CMS</b>
     <span>Student Database &amp; Central Management System</span></div></div>`;
 
   // ------------------------------------------------------------ sign in
   const appUrl = () => location.origin + location.pathname;
   function signInScreen(view, note) {
-    view = view || 'parent';
+    view = PARENTS_APP ? (view === 'staff' ? 'parent' : (view || 'parent')) : (view || 'staff');
     root.innerHTML = `<div class="center"><div class="card narrow">${brand()}
-      <div class="tabs" role="tablist"><button class="tab ${view !== 'staff' ? 'on' : ''}" data-t="parent">Parent / guardian</button><button class="tab ${view === 'staff' ? 'on' : ''}" data-t="staff">MyEden staff</button></div>
+      <div class="tabs ${PARENTS_APP ? 'hide' : ''}" role="tablist"><button class="tab ${view !== 'staff' ? 'on' : ''}" data-t="parent">Parent / guardian</button><button class="tab ${view === 'staff' ? 'on' : ''}" data-t="staff">MyEden staff</button></div>
       ${note ? `<div class="note">${esc(note)}</div>` : ''}
       <form id="f-parent" class="form ${view === 'parent' ? '' : 'hide'}">
         <label>Email<input name="email" type="email" autocomplete="username" required></label>
         <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
         <button class="btn primary">Sign in</button>
         <div class="row between small"><button type="button" class="btn link" data-v="signup">Create an account</button><button type="button" class="btn link" data-v="forgot">Forgot password?</button></div>
+        ${PARENTS_APP ? '' : '<p class="muted small">Parents: for your own app icon, open <a href="parents/">the Parents app</a> and add it to your home screen.</p>'}
       </form>
       <form id="f-signup" class="form ${view === 'signup' ? '' : 'hide'}">
         <p class="muted small">Use the email you gave the centre, so your children appear in your account. New to MyEden? Any email works, and you can register your child after signing in.</p>
