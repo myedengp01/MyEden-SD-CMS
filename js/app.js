@@ -43,6 +43,8 @@
     try { makeClients(); } catch (e) { return fatal(friendly(e)); }
     const link = new URLSearchParams(location.hash.slice(1));
     const linkType = link.get('type'), linkErr = link.get('error_description');
+    // the staff page has no parent sign-in: a parent's email link (confirm / reset) that lands here is passed on to the Parents app
+    if (!PARENTS_APP && (linkType || linkErr)) { location.replace('parents/' + location.hash); return; }
     if (linkType || linkErr) {
       const p = parentClient(); const ps = (await p.auth.getSession()).data.session;
       history.replaceState(null, '', appUrl());
@@ -53,6 +55,7 @@
     const cmsSession = cms && !PARENTS_APP ? (await cms.auth.getSession()).data.session : null;
     if (cmsSession) { mode = 'staff'; sd = staffClient(); return enter(); }
     const p = parentClient(); const ps = (await p.auth.getSession()).data.session;
+    if (ps && !PARENTS_APP) { location.replace('parents/'); return; }   // a parent signed in on this device: their app is the Parents app
     if (ps) { mode = 'parent'; sd = p; return enter(); }
     signInScreen();
   }
@@ -99,16 +102,16 @@
   // ------------------------------------------------------------ sign in
   const appUrl = () => location.origin + location.pathname;
   function signInScreen(view, note) {
-    view = PARENTS_APP ? (view === 'staff' ? 'parent' : (view || 'parent')) : (view || 'staff');
+    view = PARENTS_APP ? (view === 'staff' ? 'parent' : (view || 'parent')) : 'staff';
     root.innerHTML = `<div class="center"><div class="card narrow">${brand()}
-      <div class="tabs ${PARENTS_APP ? 'hide' : ''}" role="tablist"><button class="tab ${view !== 'staff' ? 'on' : ''}" data-t="parent">Parent / guardian</button><button class="tab ${view === 'staff' ? 'on' : ''}" data-t="staff">MyEden staff</button></div>
+      <div class="tabs hide" role="tablist"><button class="tab ${view !== 'staff' ? 'on' : ''}" data-t="parent">Parent / guardian</button><button class="tab ${view === 'staff' ? 'on' : ''}" data-t="staff">MyEden staff</button></div>
       ${note ? `<div class="note">${esc(note)}</div>` : ''}
       <form id="f-parent" class="form ${view === 'parent' ? '' : 'hide'}">
+        <h2 class="signin-h">Parent sign-in</h2>
         <label>Email<input name="email" type="email" autocomplete="username" required></label>
         <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
         <button class="btn primary">Sign in</button>
         <div class="row between small"><button type="button" class="btn link" data-v="signup">Create an account</button><button type="button" class="btn link" data-v="forgot">Forgot password?</button></div>
-        ${PARENTS_APP ? '' : '<p class="muted small">Parents: for your own app icon, open <a href="parents/">the Parents app</a> and add it to your home screen.</p>'}
       </form>
       <form id="f-signup" class="form ${view === 'signup' ? '' : 'hide'}">
         <p class="muted small">Use the email you gave the centre, so your children appear in your account. New to MyEden? Any email works, and you can register your child after signing in.</p>
@@ -123,11 +126,13 @@
         <button class="btn primary">Email me a link</button> <button type="button" class="btn link" data-v="parent">Back to sign in</button>
       </form>
       <form id="f-staff" class="form ${view === 'staff' ? '' : 'hide'}">
+        <h2 class="signin-h">Staff sign-in</h2>
         <p class="muted small">Use your MyEden Group CMS login. If you are already signed in to the CMS on this browser, you are signed in here too.</p>
         <label>Email<input name="email" type="email" autocomplete="username" required></label>
         <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
         <button class="btn primary">Sign in</button>
         <a class="small" href="${esc(SD.cmsUrl)}">Open the CMS</a>
+        <div class="to-parents"><span>Parent or guardian?</span><a class="btn" href="parents/">Go to the Parents app</a></div>
       </form>
       <p class="muted tiny">${esc(window.SD_VERSION || '')}</p></div></div>`;
     $$('.tab').forEach((t) => t.onclick = () => signInScreen(t.dataset.t));

@@ -104,3 +104,6 @@ input, select, textarea { font: inherit; color: inherit; background: var(--soft)
 @keyframes sd-flip3d { from { transform: rotateY(0) scale(1); } 50% { transform: rotateY(540deg) scale(1.12); } to { transform: rotateY(720deg) scale(1); } }
 @keyframes sd-breathe { 0%, 100% { opacity: .55; transform: scale(.95); } 50% { opacity: 1; transform: scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { .logo3d .glow { animation: none; } }
+.signin-h { margin: 4px 0 2px; font-size: 18px; }
+.to-parents { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--mute); }
+.to-parents .btn { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
