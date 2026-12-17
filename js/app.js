@@ -101,6 +101,21 @@
 
   // ------------------------------------------------------------ sign in
   const appUrl = () => location.origin + location.pathname;
+  // show / hide password: an eye button inside every password box
+  const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.2A10.6 10.6 0 0 1 12 4c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.2M6.6 6.6A17.4 17.4 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"/><path d="m2 2 20 20"/></svg>';
+  function passwordToggles(scope) {
+    $$('input[type="password"]', scope).forEach((inp) => {
+      if (inp.parentElement.classList.contains('pw-wrap')) return;
+      const wrap = document.createElement('span'); wrap.className = 'pw-wrap';
+      inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pw-eye';
+      const set = (show) => { inp.type = show ? 'text' : 'password'; b.innerHTML = show ? EYE_OFF : EYE;
+        b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); b.setAttribute('aria-pressed', String(show)); };
+      b.addEventListener('click', () => { const pos = inp.selectionStart; set(inp.type === 'password'); inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } });
+      set(false); wrap.appendChild(b);
+    });
+  }
   function signInScreen(view, note) {
     view = PARENTS_APP ? (view === 'staff' ? 'parent' : (view || 'parent')) : 'staff';
     root.innerHTML = `<div class="center"><div class="card narrow">${brand()}
@@ -135,6 +150,7 @@
         <div class="to-parents"><span>Parent or guardian?</span><a class="btn" href="parents/">Go to the Parents app</a></div>
       </form>
       <p class="muted tiny">${esc(window.SD_VERSION || '')}</p></div></div>`;
+    passwordToggles(root);
     $$('.tab').forEach((t) => t.onclick = () => signInScreen(t.dataset.t));
     $$('[data-v]').forEach((b) => b.onclick = () => signInScreen(b.dataset.v));
     const busy = (f, on) => { const b = $('button.primary', f); b.disabled = on; };
@@ -175,6 +191,7 @@
       <form id="f-np" class="form"><label>New password (at least 8 characters)<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
       <label>New password again<input name="password2" type="password" autocomplete="new-password" minlength="8" required></label>
       <button class="btn primary">Save and sign in</button></form></div></div>`;
+    passwordToggles(root);
     $('#f-np').onsubmit = async (e) => {
       e.preventDefault(); const f = e.target;
       if (f.password.value !== f.password2.value) return toast('The two passwords are different.', true);

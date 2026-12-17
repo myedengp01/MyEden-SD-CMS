@@ -1,1 +1,1 @@
-window.SD_VERSION = 'v2026.12.17-13:55';
+window.SD_VERSION = 'v2026.12.17-14:00';
