@@ -27,6 +27,7 @@ Eden Childcare, Taska Genius Eden, Tadika Genius Eden and Tadika Happy Dino. Ide
 - Parents app: https://myedengp01.github.io/MyEden-SD-CMS/parents/
 
 ## Change log
+- **v2026.12.17-14:10** — Fix: error messages (red pop-ups) showed as an empty pink box because their text was the same pink; now white text on a deeper red, on one line where it fits.
 - **v2026.12.17-14:00** — Show / hide password: an eye button in every password box (staff sign-in, parent sign-in, create account, choose a new password); what was typed stays.
 - **v2026.12.17-13:55** — Separate login pages: the main link shows only **Staff sign-in** (with a "Go to the Parents app" button for parents who land there); the Parents app shows only **Parent sign-in**. A parent already signed in on the device, or a parent's email link (confirm / reset password) opened on the staff page, is sent on to the Parents app.
 - **v2026.12.17-11:05** — Spinning SD@CMS logo like the CMS: the design-24 sticker turns as a 3D coin (front and back faces, rim for thickness, soft glow) in the sidebar and on the sign-in screens; blue for management, orange in the Parents app. Hover pauses it; a click gives it a quick double flip.
