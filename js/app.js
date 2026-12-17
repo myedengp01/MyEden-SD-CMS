@@ -80,10 +80,20 @@
     const b = $('#so'); if (b) b.onclick = signOut;
   }
   const PARENTS_APP = !!window.SD_PARENTS_APP;   // opened from /parents/ (the parents' installable app)
+  // spinning coin logo (design 24), like the CMS's spinning MyEden logo: front and back faces plus rim layers for thickness
+  function logo3d(size) {
+    const src = PARENTS_APP ? 'parents/icons/icon-512.png' : 'assets/icons/icon-512.png';
+    const rims = [-2.4, -1.2, 0, 1.2, 2.4].map((z) => `<span class="rim" style="--z:${z}px"></span>`).join('');
+    return `<button class="logo3d ${size || ''} ${PARENTS_APP ? 'parents' : ''}" type="button" aria-label="MyEden SD@CMS" title="MyEden SD@CMS"><span class="glow"></span><span class="spin">${rims}<img class="face front" src="${src}" alt=""><img class="face back" src="${src}" alt=""></span></button>`;
+  }
+  document.addEventListener('click', (e) => {
+    const l = e.target.closest && e.target.closest('.logo3d'); if (!l) return;
+    l.classList.remove('flip'); void l.offsetWidth; l.classList.add('flip');
+  });
   const brand = () => PARENTS_APP
-    ? `<div class="brand"><img src="parents/icons/icon-192.png" alt=""><div><b>MyEden SD@CMS Parents</b>
+    ? `<div class="brand">${logo3d()}<div><b>MyEden SD@CMS Parents</b>
     <span>For parents and guardians</span></div></div>`
-    : `<div class="brand"><img src="assets/icons/icon-192.png" alt=""><div><b>MyEden SD@CMS</b>
+    : `<div class="brand">${logo3d()}<div><b>MyEden SD@CMS</b>
     <span>Student Database &amp; Central Management System</span></div></div>`;
 
   // ------------------------------------------------------------ sign in

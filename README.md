@@ -27,6 +27,7 @@ Eden Childcare, Taska Genius Eden, Tadika Genius Eden and Tadika Happy Dino. Ide
 - Parents app: https://myedengp01.github.io/MyEden-SD-CMS/parents/
 
 ## Change log
+- **v2026.12.17-11:05** — Spinning SD@CMS logo like the CMS: the design-24 sticker turns as a 3D coin (front and back faces, rim for thickness, soft glow) in the sidebar and on the sign-in screens; blue for management, orange in the Parents app. Hover pauses it; a click gives it a quick double flip.
 - **v2026.12.17-10:45** — New icons (design 24, glossy sticker): blue **SD@CMS** for management, orange **SD@CMS Parents** for parents. Separate installable Parents app at `/parents/` (own name, icon, orange theme; parent sign-in only, ignores any staff CMS session on the device). The main app now opens on the staff sign-in, with a link to the Parents app on the parent tab. Icon sets: `assets/icons/` (management) and `parents/icons/` (parents), each with round icons, maskable icons on a light background and an iPhone icon on white.
 - **17 Dec 2026 (database only)** — Privacy notice v1.0 (EN) published with the DPO contact (CL Chong, myedengroup@myeden.group, +6016-550 1170); parents can now get past the consent screen. Migration `20261217_10_publish_privacy_notice.sql`.
 - **v2026.12.16-17:45** — Update prompt like the CMS: when a new version is published while the app is open, a bar offers **Reload now** (or Later). Checked when the app comes back to the front and every 15 minutes; on the registration form it warns that reloading clears the form. Home page text updated.
